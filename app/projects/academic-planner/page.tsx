@@ -18,7 +18,7 @@ export default function AcademicPlannerPage() {
           Sample Academic Planner
         </h1>
 
-        <p className="mt-4 text-gray-600 whitespace-pre-line">
+        <p className="mt-4 text-gray-600">
           In an attempt to calculate my GPA and make my academic plan for university,
           I made my job 10 times as complicated as it needed to be. I created an excel
           sheet that helped me track the modules I needed to take to fulfil my
@@ -26,7 +26,7 @@ export default function AcademicPlannerPage() {
           S/U CAPs.
         </p>
 
-        <p className="mt-4 text-gray-600 whitespace-pre-line">
+        <p className="mt-4 text-gray-600">
           But I didn’t do more work than I need to just for fun, I did it to make
           other people’s lives easier too. I’ve uploaded the template below for anyone
           who might find the sheet helpful. Small note, change the colour of each

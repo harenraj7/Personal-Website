@@ -18,7 +18,7 @@ export default function NUSClimatePage() {
           NUSClimate (LTA Project)
         </h1>
 
-        <p className="mt-4 text-lg text-gray-600 whitespace-pre-line">
+        <p className="mt-4 text-lg text-gray-600">
           Overseen by a professor from NUS College, a group of friends and I embarked on a
           project in partnership with the Land Transport Authority (LTA) to study and improve Singaporean youths&apos;
           knowledge of climate change. Our project seeks to do this through the use of a prediction market, where
