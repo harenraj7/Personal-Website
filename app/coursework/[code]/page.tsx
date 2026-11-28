@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteNav from "../../components/SiteNav";
 import SiteFooter from "../../components/SiteFooter";
+import PhotoRow from "../../components/PhotoRow";
 import { allCourses } from "../../data";
 
 export function generateStaticParams() {
@@ -91,6 +92,8 @@ export default async function CoursePage({ params }: { params: Promise<{ code: s
               </div>
             </div>
           )}
+
+          {course.photos && course.photos.length > 0 && <PhotoRow photos={course.photos} />}
 
           {(prev || next) && (
             <nav

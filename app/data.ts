@@ -5,6 +5,7 @@ export type Course = {
   professor?: string;
   url?: string;
   skills?: string[];
+  photos?: { src: string; alt: string }[];
 };
 export type Semester = { label: string; courses: Course[] };
 
@@ -104,6 +105,10 @@ export const semesters: Semester[] = [
         url: "https://nusmods.com/courses/NEX3004/g-ex-toronto",
         description:
           "I spent a month in Toronto over the summer break as part of the Global Experience (GEx) programme. Prof Gomes takes the class to visit different people and places in Toronto to learn about their diversity and how the Toronto government manages it.\n\nUpon returning to Singapore, students are given the semester to complete an approximately 3000 word paper on a topic of your choosing based on what you learnt in Toronto.\n\nThis was easily one of the most interesting and unique NUS and NUSC modules I've taken, much credit to Prof Gomes. He is so passionate about the topic and is always happy to engage in conversation about it, which made the learning experience far better. He also offers the option of a creative work for your final submission instead of an essay, allowing students to really express themselves in a way that best shows what they learnt in that month.\n\nThe module itself is such a unique experience because students get to experience things in ways they never would otherwise. Personalised guided tours of museums, conversations with local government members, etc. Highly recommend.",
+        photos: [
+          { src: "/images/gex-toronto-1.jpg", alt: "GEx Toronto visit to East Scarborough Storefront" },
+          { src: "/images/gex-toronto-3.jpg", alt: "GEx Toronto visit to Second Harvest" },
+        ],
       },
     ],
   },
