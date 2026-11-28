@@ -6,7 +6,7 @@ export default function NUSClimatePage() {
     <main className="min-h-screen bg-sky-50">
       <div className="mx-auto max-w-4xl px-6 py-16">
         <Link
-  href="/"
+  href="/projects"
   className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-lg font-semibold text-white hover:bg-black/90"
 >
   <span aria-hidden>←</span>
@@ -50,6 +50,16 @@ export default function NUSClimatePage() {
             width={1600}
             height={900}
             className="w-full max-w-xl rounded-2xl border object-cover"
+          />
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <Image
+            src="/images/nusclimate_presentation.jpg"
+            alt="NUSClimate presentation team photo"
+            width={1600}
+            height={1200}
+            className="w-full max-w-2xl rounded-2xl border object-cover"
           />
         </div>
       </div>

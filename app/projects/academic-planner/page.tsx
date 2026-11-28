@@ -6,7 +6,7 @@ export default function AcademicPlannerPage() {
     <main className="min-h-screen bg-sky-50">
       <div className="mx-auto max-w-4xl px-6 py-16">
         <Link
-  href="/"
+  href="/projects"
   className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-lg font-semibold text-white hover:bg-black/90"
 >
   <span aria-hidden>←</span>

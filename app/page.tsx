@@ -1,142 +1,48 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Projects" },
-  { href: "#school-work", label: "Work & skills" },
-  { href: "#extracurriculars", label: "Extracurriculars" },
-];
+import SiteNav from "./components/SiteNav";
 
 const photos = [
   { src: "/images/self-photo.JPG", alt: "BridgeClimb Sydney", span: "sm:col-span-2 sm:row-span-2" },
-  { src: "/images/self-photo-4.jpg", alt: "Surfing at the beach", span: "" },
-  { src: "/images/self-photo-6.jpg", alt: "Snowy mountains", span: "" },
+  { src: "/images/self-photo-4.jpg", alt: "Learning how to surf in Cornwall", span: "" },
+  { src: "/images/self-photo-6.jpg", alt: "Hiking in the Tirolean Alps", span: "" },
 ];
 
-const work = [
+const sections = [
   {
-    tag: "Module",
-    title: "CS2040",
-    body: "Optimised common computer science algorithms for specific problems and questions.",
+    href: "/projects",
+    eyebrow: "01 — Projects",
+    title: "Things I've built",
+    description: "Personal and group projects, including NUSClimate and my Academic Planner.",
   },
   {
-    tag: "Module",
-    title: "BT2102",
-    body: "Utilised Tableau and SQL for a group project and presentation on a given e-commerce dataset.",
+    href: "/coursework",
+    eyebrow: "02 — Coursework",
+    title: "Modules by semester",
+    description: "Modules I've taken across Business Analytics and NUS College.",
   },
   {
-    tag: "Module",
-    title: "CS2030",
-    body: "Built a Java event simulator on the bases of functional and object-oriented programming.",
+    href: "/experience",
+    eyebrow: "03 — Experience",
+    title: "Hands On Work",
+    description: "The Digital and Intelligence Service, Nibble Network, and NUS BACT.",
   },
   {
-    tag: "Module",
-    title: "CS1010A",
-    body: "Learnt simple programming concepts through the use of Python.",
-  },
-  {
-    tag: "Experience · 2 years",
-    title: "The Digital and Intelligence Service",
-    body: "Spent 2 years conducting open-source research and development for counter-terrorism military intelligence.",
-    logo: "/images/DIS-LOGO-60e543.jpg",
+    href: "/extracurriculars",
+    eyebrow: "04 — Extracurriculars",
+    title: "Beyond the classroom",
+    description: "NUS College Football, Peer Mentorship, Student Ambassador, and case competitions.",
   },
 ];
-
-function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-8">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">{eyebrow}</p>
-      <h2 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
-      {subtitle && <p className="mt-3 max-w-xl text-stone-500">{subtitle}</p>}
-    </div>
-  );
-}
-
-function Accordion({
-  title,
-  icon,
-  open,
-  onToggle,
-  children,
-}: {
-  title: string;
-  icon?: string;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={`h-fit rounded-3xl border bg-white p-5 transition-all duration-300 ${
-        open ? "border-indigo-200 shadow-lg shadow-indigo-100" : "border-stone-200 hover:border-stone-300 hover:shadow-md"
-      }`}
-    >
-      <button type="button" onClick={onToggle} className="flex w-full items-center gap-4 text-left" aria-expanded={open}>
-        {icon ? (
-          <Image src={icon} alt="" width={96} height={96} className="h-12 w-12 shrink-0 rounded-xl border border-stone-100 bg-white object-contain p-1" />
-        ) : (
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 text-2xl">🏆</div>
-        )}
-        <span className="flex-1 text-lg font-semibold leading-snug">{title}</span>
-        <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-lg transition-all duration-300 ${
-            open ? "rotate-45 border-indigo-600 bg-indigo-600 text-white" : "border-stone-300 text-stone-500"
-          }`}
-        >
-          +
-        </span>
-      </button>
-      <div className="accordion" data-open={open}>
-        <div>
-          <div className="pt-4 leading-relaxed text-stone-600">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Home() {
-  const [isFootballOpen, setIsFootballOpen] = useState(false);
-  const [isMentorshipOpen, setIsMentorshipOpen] = useState(false);
-  const [isBactOpen, setIsBactOpen] = useState(false);
-  const [isDebateOpen, setIsDebateOpen] = useState(false);
-
   return (
     <main className="relative min-h-screen overflow-hidden">
       {/* Background decoration */}
       <div className="bg-dots pointer-events-none absolute inset-x-0 top-0 h-[900px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-200/60 via-sky-200/50 to-fuchsia-200/50 blur-3xl" />
 
-      {/* Sticky glass nav */}
-      <header className="sticky top-4 z-50 mx-auto mt-4 w-[calc(100%-2rem)] max-w-5xl">
-        <nav className="flex items-center justify-between rounded-full border border-white/60 bg-white/70 px-3 py-2 shadow-lg shadow-stone-200/50 backdrop-blur-xl">
-          <a href="#" className="flex items-center gap-2 pl-2 font-semibold tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-stone-900 text-xs text-white">HR</span>
-            <span className="hidden sm:inline">Haren Raj</span>
-          </a>
-          <div className="flex items-center gap-1 text-sm">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="hidden rounded-full px-3 py-1.5 text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 md:inline-block"
-              >
-                {l.label}
-              </a>
-            ))}
-            <a
-              href="#footer"
-              className="rounded-full bg-stone-900 px-4 py-1.5 font-medium text-white transition hover:bg-indigo-600"
-            >
-              Reach me
-            </a>
-          </div>
-        </nav>
-      </header>
+      <SiteNav />
 
       <div className="relative mx-auto max-w-5xl px-6">
         {/* Hero */}
@@ -154,14 +60,14 @@ export default function Home() {
               <span className="font-serif font-normal italic text-indigo-600">Raj</span>
             </h1>
             <p className="mt-6 max-w-md text-lg text-stone-600">
-              Business Analytics and NUS College Sophomore — passionate about music, sports, culture, and adventure.
+              Penultimate Business Analytics and NUS College Student — passionate about music, sports, culture, and adventure.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href="#projects"
+                href="#explore"
                 className="group inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-indigo-600"
               >
-                See my work
+                Explore my work
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </a>
               <a
@@ -190,11 +96,13 @@ export default function Home() {
 
         {/* About */}
         <section id="about" className="py-16">
-          <SectionHeading
-            eyebrow="01 — About me"
-            title="A bit about me"
-            subtitle="Hi! Welcome to my website. I’m Haren and I'm passionate about music, sports, culture, and adventure."
-          />
+          <div className="mb-8">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">About me</p>
+            <h2 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">A bit about me</h2>
+            <p className="mt-3 max-w-xl text-stone-500">
+              Hi! Welcome to my website. I’m Haren and I&apos;m passionate about music, sports, culture, and adventure.
+            </p>
+          </div>
           <div className="grid auto-rows-[220px] gap-4 sm:grid-cols-3">
             {photos.map((p) => (
               <div key={p.src} className={`group relative overflow-hidden rounded-3xl ${p.span}`}>
@@ -219,159 +127,31 @@ export default function Home() {
           </p>
         </section>
 
-        {/* Projects */}
-        <section id="projects" className="py-16">
-          <SectionHeading eyebrow="02 — Projects" title="Things I've built" subtitle="Personal and group projects. Click to see more." />
-          <div className="grid gap-5 md:grid-cols-2">
-            {[
-              {
-                href: "/projects/nusclimate",
-                title: "NUSClimate",
-                tag: "LTA Project",
-                body: "An online prediction market built under LTA's supervision to study and improve Singaporean youths’ knowledge of climate change.",
-                img: "/images/nusclimate_1_updated.jpg",
-                tint: "from-emerald-100 to-sky-100",
-              },
-              {
-                href: "/projects/academic-planner",
-                title: "Sample Academic Planner",
-                tag: "Excel · Automation",
-                body: "Excel template to automatically and systematically track graduation requirements and calculate pre- and post- S/U CAPs.",
-                img: "/images/excel_logo.png",
-                tint: "from-lime-100 to-emerald-100",
-              },
-            ].map((p) => (
+        {/* Section links */}
+        <section id="explore" className="py-16">
+          <div className="mb-8">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">Explore</p>
+            <h2 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Where to next</h2>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {sections.map((s) => (
               <Link
-                key={p.href}
-                href={p.href}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200"
+                key={s.href}
+                href={s.href}
+                className="group flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-stone-200"
               >
-                <div className={`grid h-48 place-items-center bg-gradient-to-br ${p.tint}`}>
-                  <Image
-                    src={p.img}
-                    alt={p.title}
-                    width={200}
-                    height={200}
-                    className="h-24 w-24 rounded-2xl bg-white object-contain p-2 shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <span className="font-mono text-xs uppercase tracking-wider text-stone-400">{p.tag}</span>
-                  <div className="mt-2 flex items-start justify-between gap-4">
-                    <h3 className="text-2xl font-semibold tracking-tight">{p.title}</h3>
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">{s.eyebrow}</span>
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-200 transition-all group-hover:border-indigo-600 group-hover:bg-indigo-600 group-hover:text-white">
-                      ↗
+                      →
                     </span>
                   </div>
-                  <p className="mt-3 leading-relaxed text-stone-600">{p.body}</p>
+                  <h3 className="mt-4 text-2xl font-semibold tracking-tight">{s.title}</h3>
+                  <p className="mt-2 leading-relaxed text-stone-600">{s.description}</p>
                 </div>
               </Link>
             ))}
-          </div>
-        </section>
-
-        {/* Work & skills */}
-        <section id="school-work" className="py-16">
-          <SectionHeading
-            eyebrow="03 — Work & skills"
-            title="Experience & coursework"
-            subtitle="A glimpse into the work I've done and skills I've developed over the past few years. Scroll to see more →"
-          />
-          <div className="no-scrollbar -mx-6 snap-x snap-mandatory overflow-x-auto scroll-px-6 px-6 pb-4">
-            <div className="flex w-max gap-4">
-              {work.map((w) => (
-                <div
-                  key={w.title}
-                  className="flex w-[300px] flex-none snap-start flex-col rounded-3xl border border-stone-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-[360px]"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-indigo-700">
-                      {w.tag}
-                    </span>
-                    {w.logo && (
-                      <div className="relative h-9 w-[96px] flex-none">
-                        <Image src={w.logo} alt="DIS" fill sizes="96px" className="object-contain object-right" />
-                      </div>
-                    )}
-                  </div>
-                  <h3 className="mt-6 text-2xl font-semibold leading-snug tracking-tight">{w.title}</h3>
-                  <p className="mt-3 leading-relaxed text-stone-600">{w.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Extracurriculars */}
-        <section id="extracurriculars" className="py-16">
-          <SectionHeading eyebrow="04 — Extracurriculars" title="Beyond the classroom" />
-          <div className="grid items-start gap-4 md:grid-cols-2">
-            <Accordion
-              title="NUS College Football"
-              icon="/images/footballnet.jpeg"
-              open={isFootballOpen}
-              onToggle={() => setIsFootballOpen((v) => !v)}
-            >
-              <p>
-                As part of NUS College’s Football team, I was fielded for NUS’ Inter Faculty and Inter College Games in
-                AY 24/25. Our team even managed to clinch silver medals for the Inter College Games. I’m looking forward
-                to competing more with this team.
-              </p>
-              <div className="mt-4 grid gap-3">
-                <Image src="/images/Football_1.JPEG" alt="NUS College Football photo 1" width={1600} height={1200} className="w-full rounded-2xl object-cover" />
-                <Image src="/images/Football_2.JPG" alt="NUS College Football photo 2" width={1600} height={1200} className="w-full rounded-2xl object-cover" />
-              </div>
-            </Accordion>
-
-            <Accordion
-              title="NUS College Peer Mentorship Programme"
-              icon="/images/nusc_logo.png"
-              open={isMentorshipOpen}
-              onToggle={() => setIsMentorshipOpen((v) => !v)}
-            >
-              <p>
-                NUS College runs a programme every year where incoming freshmen are paired with a senior taking a similar
-                programme to help answer any questions regarding university, campus life, their major or NUS College.
-              </p>
-              <p className="mt-4">
-                As someone who benefitted from this programme greatly as a freshman, I decided to join it in my sophomore
-                year as the Faculty Coordinator for the School of Computing. I matched mentees to mentors, coordinated with
-                professors, and trained mentors on how to advise their mentees. I also had the privilege of taking my own
-                mentees under my wing and being their mentor.
-              </p>
-              <p className="mt-4">
-                For more information on this programme, click the link{" "}
-                <a
-                  className="font-medium text-indigo-600 underline underline-offset-4"
-                  href="https://nuscollege.nus.edu.sg/academics/peer-mentoring/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  here
-                </a>
-                !
-              </p>
-            </Accordion>
-
-            <Accordion
-              title="School of Computing Student Ambassador"
-              icon="/images/NUS-Computing-logo-full.jpg"
-              open={isBactOpen}
-              onToggle={() => setIsBactOpen((v) => !v)}
-            >
-              <p>
-                Answered questions to prospective students and concerned parents about Business Analytics and School of
-                Computing at NUS&apos; Open House, giving them an idea of career prospects and what to expect as a student.
-              </p>
-            </Accordion>
-
-            <Accordion title="Competitions" open={isDebateOpen} onToggle={() => setIsDebateOpen((v) => !v)}>
-              Click{" "}
-              <Link href="/case-competitions" className="font-medium text-indigo-600 underline underline-offset-4">
-                here
-              </Link>{" "}
-              to see more
-            </Accordion>
           </div>
         </section>
       </div>
