@@ -133,12 +133,42 @@ export const semesters: Semester[] = [
   {
     label: "AY25/26 Semester 2",
     courses: [
-      { code: "BT3103", title: "Application Systems Development for Business Analytics" },
-      { code: "IS3103", title: "Digital Transformation and Leadership Communication" },
-      { code: "IS3150", title: "Digital Media Marketing" },
-      { code: "NHS2078", title: "Death, Memorial, and Mourning" },
-      { code: "NST2069", title: "Soft Sides of Software" },
-      { code: "DAO1704X", title: "Decision Analytics using Spreadsheets" },
+      {
+        code: "BT3103",
+        title: "Application Systems Development for Business Analytics",
+        professor: "Prof Shashank Tripathi",
+        url: "https://nusmods.com/courses/BT3103/application-systems-development-for-business-analytics",
+      },
+      {
+        code: "IS3103",
+        title: "Digital Transformation and Leadership Communication",
+        professor: "Prof Oh Lih Bin, Christina Lum",
+        url: "https://nusmods.com/courses/IS3103/digital-transformation-and-leadership-communication",
+      },
+      {
+        code: "IS3150",
+        title: "Digital Media Marketing",
+        professor: "Prof Lai Kok Fung",
+        url: "https://nusmods.com/courses/IS3150/digital-media-marketing",
+      },
+      {
+        code: "NHS2078",
+        title: "Death, Memorial, and Mourning",
+        professor: "Prof Emily Dalton",
+        url: "https://nusmods.com/courses/NHS2078/death-memorial-and-mourning",
+      },
+      {
+        code: "NST2069",
+        title: "Soft Sides of Software",
+        professor: "Prof Luiz Capretz",
+        url: "https://nusmods.com/courses/NST2069/soft-sides-of-software",
+      },
+      {
+        code: "DAO1704X",
+        title: "Decision Analytics using Spreadsheets",
+        professor: "Prof Eli",
+        url: "https://nusmods.com/courses/DAO1704X/decision-analytics-using-spreadsheets-and-ai",
+      },
     ],
   },
   {
@@ -147,21 +177,25 @@ export const semesters: Semester[] = [
       {
         code: "MKTG3307",
         title: "Digital Marketing",
+        professor: "Prof Lars-Erik Casper Ferm",
         url: "https://www.handbooks.uwa.edu.au/unitdetails?code=MKTG3307",
       },
       {
         code: "GEOG2201",
         title: "Geographic Information Systems",
+        professor: "Prof Alex Saunders",
         url: "https://www.handbooks.uwa.edu.au/unitdetails?code=GEOG2201",
       },
       {
         code: "PHIL1003",
         title: "God, Mind and Knowledge",
+        professor: "Prof Rob Wilson, Prof Clas Weber",
         url: "https://www.handbooks.uwa.edu.au/unitdetails?code=PHIL1003",
       },
       {
         code: "LING2000",
         title: "Language and AI",
+        professor: "Prof Daniel Midgley",
         url: "https://www.handbooks.uwa.edu.au/unitdetails?code=LING2000",
       },
     ],
