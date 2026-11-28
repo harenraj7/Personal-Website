@@ -1,65 +1,169 @@
-export type Course = { code: string; title: string; description?: string };
+export type Course = {
+  code: string;
+  title: string;
+  description?: string;
+  professor?: string;
+  url?: string;
+};
 export type Semester = { label: string; courses: Course[] };
-
-const c = (code: string, title: string, description?: string): Course => ({ code, title, description });
 
 export const semesters: Semester[] = [
   {
     label: "AY24/25 Semester 1",
     courses: [
-      c("BT1101", "Introduction to Business Analytics"),
-      c("CS1010A", "Programming Methodology", "Learnt simple programming concepts through the use of Python."),
-      c("MA1521", "Calculus for Computing"),
-      c("MA1522", "Linear Algebra for Computing"),
-      c("NSW2001C", "Understanding the Social World: Singapore & Beyond"),
-      c("NTW2029", "Evolutionary Psychology and Art"),
+      {
+        code: "BT1101",
+        title: "Introduction to Business Analytics",
+        professor: "Prof Sharon Tan and Prof Samantha Sow",
+        url: "https://nusmods.com/courses/BT1101/introduction-to-business-analytics",
+      },
+      {
+        code: "CS1010A",
+        title: "Programming Methodology",
+        professor: "Prof Leong Wai Kay",
+        url: "https://nusmods.com/courses/CS1010A/programming-methodology",
+        description: "Learnt simple programming concepts through the use of Python.",
+      },
+      {
+        code: "MA1521",
+        title: "Calculus for Computing",
+        professor: "Prof To Wing Keung and Prof Leung Ka Hin",
+        url: "https://nusmods.com/courses/MA1521/calculus-for-computing",
+      },
+      {
+        code: "MA1522",
+        title: "Linear Algebra for Computing",
+        professor: "Prof Jonathon Teo",
+        url: "https://nusmods.com/courses/MA1522/linear-algebra-for-computing",
+      },
+      {
+        code: "NSW2001C",
+        title: "Understanding the Social World: Singapore & Beyond",
+      },
+      {
+        code: "NTW2029",
+        title: "Evolutionary Psychology and Art",
+      },
     ],
   },
   {
     label: "AY24/25 Semester 2",
     courses: [
-      c(
-        "CS2030",
-        "Programming Methodology II",
-        "Built a Java event simulator on the bases of functional and object-oriented programming.",
-      ),
-      c("IS1108", "Digital and AI Ethics"),
-      c(
-        "BT2102",
-        "Data Management and Visualisation",
-        "Utilised Tableau and SQL for a group project and presentation on a given e-commerce dataset.",
-      ),
-      c("NGN2001H", "Global Narratives"),
-      c("NSS2001F", "Science and Society"),
+      {
+        code: "CS2030",
+        title: "Programming Methodology II",
+        professor: "Prof Henry Chia and Prof Chin Wei Ngan",
+        url: "https://nusmods.com/courses/CS2030/programming-methodology-ii",
+        description: "Built a Java event simulator on the bases of functional and object-oriented programming.",
+      },
+      {
+        code: "IS1108",
+        title: "Digital and AI Ethics",
+        professor: "Lee Boon Kee",
+        url: "https://nusmods.com/courses/IS1108/digital-and-ai-ethics",
+      },
+      {
+        code: "BT2102",
+        title: "Data Management and Visualisation",
+        professor: "Prof Danny Poo",
+        url: "https://nusmods.com/courses/BT2102/data-management-and-visualisation",
+        description: "Utilised Tableau and SQL for a group project and presentation on a given e-commerce dataset.",
+      },
+      {
+        code: "NGN2001H",
+        title: "Global Narratives",
+        professor: "Prof Samar Faruqi",
+        url: "https://nusmods.com/courses/NGN2001H/global-narratives",
+      },
+      {
+        code: "NSS2001F",
+        title: "Science and Society",
+        professor: "Prof Jonathan Leong",
+        url: "https://nusmods.com/courses/NSS2001F/science-and-society",
+      },
     ],
   },
   {
     label: "AY24/25 Special Term",
-    courses: [c("NEX3004", "GEx Toronto")],
+    courses: [
+      {
+        code: "NEX3004",
+        title: "GEx Toronto",
+        professor: "Prof Bjorn Gomes",
+        url: "https://nusmods.com/courses/NEX3004/g-ex-toronto",
+      },
+    ],
   },
   {
     label: "AY25/26 Semester 1",
     courses: [
-      c(
-        "CS2040",
-        "Data Structures and Algorithms",
-        "Optimised common computer science algorithms for specific problems and questions.",
-      ),
-      c("ST2334", "Probability and Statistics"),
-      c("BT2101", "Econometrics Modeling for Business Analytics"),
-      c("NGT2001F", "Global Social Thought"),
-      c("IT2900", "Technical Management and Leadership"),
+      {
+        code: "CS2040",
+        title: "Data Structures and Algorithms",
+        professor: "Prof Sanka Rasnayaka, Prof Roger Zimmermann and Prof Low Kok Lim",
+        url: "https://nusmods.com/courses/CS2040/data-structures-and-algorithms",
+        description: "Optimised common computer science algorithms for specific problems and questions.",
+      },
+      {
+        code: "ST2334",
+        title: "Probability and Statistics",
+        professor: "Prof David Chew",
+        url: "https://nusmods.com/courses/ST2334/probability-and-statistics",
+      },
+      {
+        code: "BT2101",
+        title: "Econometrics Modeling for Business Analytics",
+        professor: "Prof Vikas Deep and Prof Freddy Lim",
+        url: "https://nusmods.com/courses/BT2101/econometrics-modeling-for-business-analytics",
+      },
+      {
+        code: "NGT2001F",
+        title: "Global Social Thought",
+        professor: "Prof Chen Ying",
+        url: "https://nusmods.com/courses/NGT2001F/global-social-thought",
+      },
+      {
+        code: "IT2900",
+        title: "Technical Management and Leadership",
+        professor: "Prof Ben Leong",
+        url: "https://nusmods.com/courses/IT2900/technical-management-and-leadership",
+      },
     ],
   },
   {
     label: "AY25/26 Semester 2",
     courses: [
-      c("BT3103", "Application Systems Development for Business Analytics"),
-      c("IS3103", "Digital Transformation and Leadership Communication"),
-      c("IS3150", "Digital Media Marketing"),
-      c("NHS2078", "Death, Memorial, and Mourning"),
-      c("NST2069", "Soft Sides of Software"),
-      c("DAO1704X", "Decision Analytics using Spreadsheets"),
+      { code: "BT3103", title: "Application Systems Development for Business Analytics" },
+      { code: "IS3103", title: "Digital Transformation and Leadership Communication" },
+      { code: "IS3150", title: "Digital Media Marketing" },
+      { code: "NHS2078", title: "Death, Memorial, and Mourning" },
+      { code: "NST2069", title: "Soft Sides of Software" },
+      { code: "DAO1704X", title: "Decision Analytics using Spreadsheets" },
+    ],
+  },
+  {
+    label: "AY26/27 Semester 1 (Exchange)",
+    courses: [
+      {
+        code: "MKTG3307",
+        title: "Digital Marketing",
+        url: "https://www.handbooks.uwa.edu.au/unitdetails?code=MKTG3307",
+      },
+      {
+        code: "GEOG2201",
+        title: "Geographic Information Systems",
+        url: "https://www.handbooks.uwa.edu.au/unitdetails?code=GEOG2201",
+      },
+      {
+        code: "PHIL1003",
+        title: "God, Mind and Knowledge",
+        url: "https://www.handbooks.uwa.edu.au/unitdetails?code=PHIL1003",
+      },
+      {
+        code: "LING2000",
+        title: "Language and AI",
+        url: "https://www.handbooks.uwa.edu.au/unitdetails?code=LING2000",
+      },
     ],
   },
 ];

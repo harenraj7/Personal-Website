@@ -13,7 +13,7 @@ export default function CourseworkPage() {
         <div className="mb-10 mt-8">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">Coursework</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Modules by semester</h1>
-          <p className="mt-3 max-w-xl text-stone-500">Click a module to read more about it.</p>
+          <p className="mt-3 max-w-xl text-stone-500">Reviews and Grades</p>
         </div>
         <div className="space-y-4">
           {semesters.map((sem) => (
