@@ -1,189 +1,181 @@
 import Link from "next/link";
 import Image from "next/image";
 import SiteNav from "./components/SiteNav";
-
-const photos = [
-  { src: "/images/self-photo.JPG", alt: "BridgeClimb Sydney", span: "sm:col-span-2 sm:row-span-2" },
-  { src: "/images/self-photo-4.jpg", alt: "Learning how to surf in Cornwall", span: "" },
-  { src: "/images/self-photo-6.jpg", alt: "Hiking in the Tirolean Alps", span: "" },
-];
+import SiteFooter from "./components/SiteFooter";
+import AboutGallery from "./components/AboutGallery";
+import { experiences, allCourses } from "./data";
 
 const sections = [
   {
-    href: "/projects",
-    eyebrow: "01 — Projects",
-    title: "Things I've built",
-    description: "Personal and group projects, including NUSClimate and my Academic Planner.",
+    href: "/experience",
+    title: "Experience",
+    meta: `${experiences.length} roles`,
+    description:
+      "The Digital and Intelligence Service, Nibble Network, NUS BACT, and Teaching Assistant at NUS SoC.",
   },
   {
     href: "/coursework",
-    eyebrow: "02 — Coursework",
-    title: "Modules by semester",
-    description: "Modules I've taken across Business Analytics and NUS College.",
-  },
-  {
-    href: "/experience",
-    eyebrow: "03 — Experience",
-    title: "Hands On Work",
-    description: "The Digital and Intelligence Service, Nibble Network, and NUS BACT.",
+    title: "Modules",
+    meta: `${allCourses.length} modules`,
+    description: "Modules taken during my NUS candidacy.",
   },
   {
     href: "/extracurriculars",
-    eyebrow: "04 — Extracurriculars",
-    title: "Beyond the classroom",
-    description: "NUS College Football, Peer Mentorship, Student Ambassador, and case competitions.",
+    title: "Extracurriculars",
+    meta: "4 activities",
+    description:
+      "NUS College Football, Peer Mentorship, Student Ambassador, and case competitions.",
+  },
+  {
+    href: "/projects",
+    title: "Projects",
+    meta: "2 projects",
+    description:
+      "Personal and group projects, including NUSClimate and my Academic Planner.",
   },
 ];
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      {/* Background decoration */}
-      <div className="bg-dots pointer-events-none absolute inset-x-0 top-0 h-[900px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-200/60 via-sky-200/50 to-fuchsia-200/50 blur-3xl" />
-
+    <div className="flex min-h-screen flex-col">
       <SiteNav />
 
-      <div className="relative mx-auto max-w-5xl px-6">
-        {/* Hero */}
-        <section className="fade-up grid items-center gap-12 pb-24 pt-20 md:grid-cols-[1.3fr_1fr] md:pt-28">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/70 px-3 py-1 text-xs font-medium text-stone-600 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              Based in Singapore · NUS
-            </span>
-            <h1 className="mt-6 text-6xl font-semibold leading-[0.95] tracking-tight sm:text-7xl">
-              Haren{" "}
-              <span className="font-serif font-normal italic text-indigo-600">Raj</span>
-            </h1>
-            <p className="mt-6 max-w-md text-lg text-stone-600">
-              Penultimate Business Analytics and NUS College Student — passionate about music, sports, culture, and adventure.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#explore"
-                className="group inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-indigo-600"
-              >
-                Explore my work
-                <span className="transition-transform group-hover:translate-x-1">→</span>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/haren-raj-417625256/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center rounded-full border border-stone-300 bg-white/70 px-5 py-3 text-sm font-medium backdrop-blur transition hover:border-stone-900"
-              >
-                LinkedIn ↗
-              </a>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-sm">
-            <div className="absolute -inset-3 rotate-3 rounded-[2rem] bg-gradient-to-br from-indigo-400 to-fuchsia-400 opacity-30 blur-xl" />
-            <Image
-              src="/images/self-photo-5.jpg"
-              alt="Haren Raj"
-              width={1200}
-              height={1600}
-              priority
-              className="relative aspect-[4/5] w-full rotate-2 rounded-[2rem] border-4 border-white object-cover shadow-2xl transition-transform duration-500 hover:rotate-0"
-            />
-          </div>
-        </section>
-
-        {/* About */}
-        <section id="about" className="py-16">
-          <div className="mb-8">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">About me</p>
-            <h2 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">A bit about me</h2>
-            <p className="mt-3 max-w-xl text-stone-500">
-              Hi! Welcome to my website. I’m Haren and I&apos;m passionate about music, sports, culture, and adventure.
-            </p>
-          </div>
-          <div className="grid auto-rows-[220px] gap-4 sm:grid-cols-3">
-            {photos.map((p) => (
-              <div key={p.src} className={`group relative overflow-hidden rounded-3xl ${p.span}`}>
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  sizes="(min-width: 640px) 66vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <span className="absolute bottom-4 left-4 translate-y-2 text-sm font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  {p.alt}
-                </span>
+      <main className="flex-1">
+        <div className="mx-auto max-w-5xl px-6">
+          {/* Hero */}
+          <section className="grid items-center gap-12 pb-16 pt-12 md:grid-cols-[1.35fr_1fr] md:pb-20 md:pt-16">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="h-[1px] w-6 bg-[#9c6b2f]" aria-hidden="true" />
+                <p className="font-mono text-xs uppercase tracking-wider text-[#5a6577]">
+                  Singapore · National University of Singapore
+                </p>
               </div>
-            ))}
-          </div>
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-stone-600">
-            But that&apos;s not what you&apos;re here to find out about. This website is meant to give whoever&apos;s
-            reading an idea on what I&apos;ve been working on in my free time as well as the skills I&apos;ve
-            developed along the way.
-          </p>
-        </section>
+              <h1 className="mt-4 font-serif text-5xl font-semibold tracking-tight text-[#0f2c4d] sm:text-6xl">
+                Haren Raj
+              </h1>
+              <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#475569]">
+                <a
+                  href="https://www.comp.nus.edu.sg/programmes/ug/ba/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#cbd5e1] underline-offset-4 transition-colors hover:text-[#0f2c4d] hover:decoration-[#0f2c4d]"
+                >
+                  NUS Business Analytics
+                </a>{" "}
+                |{" "}
+                <a
+                  href="https://nuscollege.nus.edu.sg/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#cbd5e1] underline-offset-4 transition-colors hover:text-[#0f2c4d] hover:decoration-[#0f2c4d]"
+                >
+                  NUS College
+                </a>{" "}
+                |{" "}
+                <a
+                  href="https://www.moe.gov.sg/sgis"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#cbd5e1] underline-offset-4 transition-colors hover:text-[#0f2c4d] hover:decoration-[#0f2c4d]"
+                >
+                  SgIS
+                </a>{" "}
+                Scholar
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#explore"
+                  className="rounded-lg bg-[#0f2c4d] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1a3f6b]"
+                >
+                  Explore my work
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/haren-raj-417625256/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg border border-[#d6d0c4] bg-white px-5 py-2.5 text-sm font-medium text-[#0f2c4d] transition-colors hover:border-[#0f2c4d]"
+                >
+                  LinkedIn ↗
+                </a>
+              </div>
+            </div>
 
-        {/* Section links */}
-        <section id="explore" className="py-16">
-          <div className="mb-8">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">Explore</p>
-            <h2 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Where to next</h2>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {sections.map((s) => (
-              <Link
-                key={s.href}
-                href={s.href}
-                className="group flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-stone-200"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">{s.eyebrow}</span>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-200 transition-all group-hover:border-indigo-600 group-hover:bg-indigo-600 group-hover:text-white">
-                      →
-                    </span>
+            <div className="mx-auto w-full max-w-xs sm:max-w-[300px]">
+              <div className="rounded-xl border border-[#dcd6ca] bg-white p-2 shadow-[0_6px_24px_rgba(15,44,77,0.08)]">
+                <Image
+                  src="/images/self-photo-5.jpg"
+                  alt="Haren Raj"
+                  width={1200}
+                  height={1600}
+                  priority
+                  className="aspect-[4/5] w-full rounded-lg object-cover object-[center_20%]"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* About */}
+          <section id="about" className="border-t border-[#e2ddd3] py-14">
+            <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#0f2c4d]">
+              About
+            </h2>
+            <div className="mt-2 h-[2px] w-10 bg-[#9c6b2f]" aria-hidden="true" />
+            <p className="mt-5 text-justify leading-relaxed text-[#475569]">
+              Hi! Welcome to my website. I’m Haren and I&apos;m passionate about music, sports,
+              culture, and adventure.
+            </p>
+            <AboutGallery />
+            <p className="mt-6 text-justify leading-relaxed text-[#475569]">
+              But if you&apos;re here then you&apos;re probably more interested in my university and career work. I&apos;m a penultimate NUS Business Analytics student who is also a part of NUS College, NUS&apos; Honours College. I&apos;m also proud and very grateful to be on an SgIS-MOE scholarship.
+            </p>
+            <p className="mt-6 text-justify leading-relaxed text-[#475569]">
+              While most people have LinkedIn for this stuff, designing my own website gave me more room for creativity and to add other things. Not to mention this was also a fun side project for me to pass time and keep my WebDev skills sharp.
+            </p>
+
+            <p className="mt-6 text-justify leading-relaxed text-[#475569]">
+              Have fun looking around, and ask the assistant in the bottom right or contact me at the bottom of the page if you need to know more.
+            </p>
+
+          </section>
+
+          {/* Section links */}
+          <section id="explore" className="border-t border-[#e2ddd3] py-14">
+            <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#0f2c4d]">
+              Explore
+            </h2>
+            <div className="mt-2 h-[2px] w-10 bg-[#9c6b2f]" aria-hidden="true" />
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              {sections.map((s) => (
+                <Link
+                  key={s.href}
+                  href={s.href}
+                  className="group flex flex-col justify-between rounded-xl border border-[#e2ddd3] bg-white p-6 shadow-[0_1px_3px_rgba(15,44,77,0.04)] transition-all duration-200 hover:border-[#0f2c4d]/45 hover:shadow-[0_6px_20px_rgba(15,44,77,0.08)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="font-serif text-xl font-semibold tracking-tight text-[#0f2c4d]">
+                        {s.title}
+                      </h3>
+                      <span className="rounded bg-[#eef2f6] px-2 py-0.5 font-mono text-[11px] font-medium text-[#475569]">
+                        {s.meta}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-justify text-sm leading-relaxed text-[#475569]">
+                      {s.description}
+                    </p>
                   </div>
-                  <h3 className="mt-4 text-2xl font-semibold tracking-tight">{s.title}</h3>
-                  <p className="mt-2 leading-relaxed text-stone-600">{s.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      {/* Footer CTA */}
-      <footer id="footer" className="relative mx-auto mb-6 mt-16 w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-[2.5rem] bg-stone-900 px-8 py-16 text-white sm:px-14">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-indigo-500/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-fuchsia-500/30 blur-3xl" />
-        <div className="relative">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-300">Reach me</p>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">
-            Let&apos;s <span className="font-serif font-normal italic text-indigo-300">connect.</span>
-          </h2>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <a
-              href="mailto:e1398538@u.nus.edu"
-              className="rounded-full bg-white px-5 py-3 text-sm font-medium text-stone-900 transition hover:bg-indigo-200"
-            >
-              e1398538@u.nus.edu
-            </a>
-            <a
-              href="https://www.linkedin.com/in/haren-raj-417625256/"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-white/30 px-5 py-3 text-sm font-medium transition hover:border-white hover:bg-white/10"
-            >
-              LinkedIn ↗
-            </a>
-          </div>
-          <p className="mt-16 text-xs text-white/40">© {new Date().getFullYear()} Haren Raj</p>
+                  <p className="mt-5 text-xs font-semibold text-[#1d4e89] group-hover:underline group-hover:underline-offset-4">
+                    View {s.title.toLowerCase()} →
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
         </div>
-      </footer>
-    </main>
+      </main>
+
+      <SiteFooter />
+    </div>
   );
 }

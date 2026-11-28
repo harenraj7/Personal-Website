@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 const projects = [
   {
@@ -9,7 +10,6 @@ const projects = [
     tag: "LTA Project",
     body: "An online prediction market built under LTA's supervision to study and improve Singaporean youths’ knowledge of climate change.",
     img: "/images/nusclimate_1_updated.jpg",
-    tint: "from-emerald-100 to-sky-100",
   },
   {
     href: "/projects/academic-planner",
@@ -17,53 +17,61 @@ const projects = [
     tag: "Excel · Automation",
     body: "Excel template to automatically and systematically track graduation requirements and calculate pre- and post- S/U CAPs.",
     img: "/images/excel_logo.png",
-    tint: "from-lime-100 to-emerald-100",
   },
 ];
 
 export default function ProjectsPage() {
   return (
-    <main className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <SiteNav />
-      <div className="mx-auto max-w-5xl px-6 py-20">
-        <Link href="/" className="text-sm text-stone-500 transition hover:text-indigo-600">
-          ← Back home
-        </Link>
-        <div className="mb-10 mt-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600">Projects</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Things I&apos;ve built</h1>
-          <p className="mt-3 max-w-xl text-stone-500">Personal and group projects. Click to see more.</p>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          {projects.map((p) => (
-            <Link
-              key={p.href}
-              href={p.href}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200"
-            >
-              <div className={`grid h-48 place-items-center bg-gradient-to-br ${p.tint}`}>
-                <Image
-                  src={p.img}
-                  alt={p.title}
-                  width={200}
-                  height={200}
-                  className="h-24 w-24 rounded-2xl bg-white object-contain p-2 shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"
-                />
-              </div>
-              <div className="flex flex-1 flex-col p-6">
-                <span className="font-mono text-xs uppercase tracking-wider text-stone-400">{p.tag}</span>
-                <div className="mt-2 flex items-start justify-between gap-4">
-                  <h2 className="text-2xl font-semibold tracking-tight">{p.title}</h2>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-200 transition-all group-hover:border-indigo-600 group-hover:bg-indigo-600 group-hover:text-white">
-                    ↗
-                  </span>
+      <main className="flex-1">
+        <div className="mx-auto max-w-5xl px-6 py-12">
+          <Link href="/" className="text-sm text-[#64748b] transition-colors hover:text-[#0f2c4d]">
+            ← Back home
+          </Link>
+          <div className="mb-8 mt-6">
+            <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#0f2c4d] sm:text-4xl">
+              Projects
+            </h1>
+            <div className="mt-2 h-[2px] w-10 bg-[#9c6b2f]" aria-hidden="true" />
+            <p className="mt-3 text-[#475569]">Personal and group projects. Click to see more.</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {projects.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#e2ddd3] bg-white shadow-[0_1px_3px_rgba(15,44,77,0.04)] transition-all duration-200 hover:border-[#0f2c4d]/45 hover:shadow-[0_6px_20px_rgba(15,44,77,0.08)]"
+              >
+                <div className="flex h-44 items-center justify-center border-b border-[#efece5] bg-[#eef2f6]/65 p-6">
+                  <Image
+                    src={p.img}
+                    alt={p.title}
+                    width={200}
+                    height={200}
+                    className="h-24 w-24 rounded-lg border border-[#e2ddd3] bg-white object-contain p-2 shadow-sm"
+                  />
                 </div>
-                <p className="mt-3 leading-relaxed text-stone-600">{p.body}</p>
-              </div>
-            </Link>
-          ))}
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded bg-[#eef2f6] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#0f2c4d]">
+                      {p.tag}
+                    </span>
+                    <span className="text-sm text-[#64748b] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0f2c4d]">
+                      →
+                    </span>
+                  </div>
+                  <h2 className="mt-3 font-serif text-xl font-semibold tracking-tight text-[#0f2c4d]">
+                    {p.title}
+                  </h2>
+                  <p className="mt-2 text-justify text-sm leading-relaxed text-[#475569]">{p.body}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
