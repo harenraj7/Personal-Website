@@ -18,6 +18,7 @@ export const semesters: Semester[] = [
         title: "Introduction to Business Analytics",
         professor: "Prof Sharon Tan and Prof Samantha Sow",
         url: "https://nusmods.com/courses/BT1101/introduction-to-business-analytics",
+        description: "This module was an introduction to business and data analytics. In my honest opinion , it is a poorly designed module that fails to teach concepts progressively. Each topic was vastly different from the last, without an overarching theme to the module. Taking this in my first semester of university, I was quite lost and didn't quite receive the help I needed. \n\n This module introduces students to R, which was helpful for future data analytics modules.  ",
         skills: ["Business Analytics", "R"],
       },
       {
@@ -25,7 +26,7 @@ export const semesters: Semester[] = [
         title: "Programming Methodology",
         professor: "Prof Leong Wai Kay",
         url: "https://nusmods.com/courses/CS1010A/programming-methodology",
-        description: "Learnt simple programming concepts through the use of Python.",
+        description: "This module teaches fundamental programming concepts using Python. If you have experience with programming and Python, this module is far easier. A steep learning curve but an interesting and good fundamental module nonetheless. \n\n Do note that this module takes up a significant amount of time each week, far more than the 10 hours the university suggests. ",
         skills: ["Python", "OOP"],
       },
       {
@@ -33,6 +34,7 @@ export const semesters: Semester[] = [
         title: "Calculus for Computing",
         professor: "Prof To Wing Keung and Prof Leung Ka Hin",
         url: "https://nusmods.com/courses/MA1521/calculus-for-computing",
+        description: "I do not have much to say about this module. Thematically and difficulty wise, it is simply a minor step-up from GCE 'A' Level H2 Math.",
         skills: ["Calculus"],
       },
       {
@@ -40,11 +42,15 @@ export const semesters: Semester[] = [
         title: "Linear Algebra for Computing",
         professor: "Prof Jonathon Teo",
         url: "https://nusmods.com/courses/MA1522/linear-algebra-for-computing",
+        description: "This is a very challenging module. It takes hours of revision to understand even the most basic of concepts and the class moves at a pretty quick pace. That being said, much of the cohort gives up on this module and chooses to S/U it early on. Simply not giving up on it guarantees you a decent grade thanks to the curve.",
         skills: ["Linear Algebra"],
       },
       {
         code: "NSW2001C",
         title: "Understanding the Social World: Singapore & Beyond",
+        professor: "Prof Chand Somaiah",
+        url: "https://nusmods.com/courses/NSW2001C/understanding-the-social-world-singapore-beyond",
+        description: "I took this module with every intention of using one of my five S/Us on it, so it did take a backseat to my other mdules during the semester. Prof Somaiah's lessons were interesting and she did manage to moderate class discussions well.",
       },
       {
         code: "NTW2029",
@@ -290,6 +296,81 @@ export const experiences: Experience[] = [
   },
 ];
 
+export type SkillCategory =
+  | "Programming & Software"
+  | "Data, Analytics & AI"
+  | "Digital Marketing & Product"
+  | "Research, Consulting & Leadership";
+
+export const SKILL_CATEGORIES: {
+  id: SkillCategory;
+  description: string;
+}[] = [
+    {
+      id: "Programming & Software",
+      description: "Languages, algorithms, software design, and full-stack application development.",
+    },
+    {
+      id: "Data, Analytics & AI",
+      description: "Statistical modelling, econometrics, data visualisation, GIS, and AI.",
+    },
+    {
+      id: "Digital Marketing & Product",
+      description: "Campaign analytics, user behaviour tracking, SEO, and paid media platforms.",
+    },
+    {
+      id: "Research, Consulting & Leadership",
+      description: "Open-source intelligence, analytics advisory, communication, and mentorship.",
+    },
+  ];
+
+const SKILL_CATEGORY_MAP: Record<string, SkillCategory> = {
+  // Programming & Software
+  Python: "Programming & Software",
+  Java: "Programming & Software",
+  JavaScript: "Programming & Software",
+  SQL: "Programming & Software",
+  R: "Programming & Software",
+  OOP: "Programming & Software",
+  "Functional Programming": "Programming & Software",
+  "Data Structures & Algorithms": "Programming & Software",
+  "Application Development": "Programming & Software",
+
+  // Data, Analytics & AI
+  "Business Analytics": "Data, Analytics & AI",
+  "Data Visualisation": "Data, Analytics & AI",
+  Tableau: "Data, Analytics & AI",
+  Excel: "Data, Analytics & AI",
+  Econometrics: "Data, Analytics & AI",
+  "Linear Regression": "Data, Analytics & AI",
+  "Regression Models": "Data, Analytics & AI",
+  "Probability & Statistics": "Data, Analytics & AI",
+  Calculus: "Data, Analytics & AI",
+  "Linear Algebra": "Data, Analytics & AI",
+  GIS: "Data, Analytics & AI",
+  "AI & NLP": "Data, Analytics & AI",
+  "AI Ethics": "Data, Analytics & AI",
+
+  // Digital Marketing & Product
+  "Marketing Analytics": "Digital Marketing & Product",
+  "Microsoft Clarity": "Digital Marketing & Product",
+  "Digital Marketing": "Digital Marketing & Product",
+  "GA4 Analytics": "Digital Marketing & Product",
+  "Google Display Ads": "Digital Marketing & Product",
+  "Meta Ads": "Digital Marketing & Product",
+  "Google Search Console": "Digital Marketing & Product",
+
+  // Research, Consulting & Leadership
+  OSINT: "Research, Consulting & Leadership",
+  "Research & Analysis": "Research, Consulting & Leadership",
+  "Analytics Consulting": "Research, Consulting & Leadership",
+  "Teaching & Mentoring": "Research, Consulting & Leadership",
+  Leadership: "Research, Consulting & Leadership",
+  Communication: "Research, Consulting & Leadership",
+  "Community Engagement": "Research, Consulting & Leadership",
+  "Academic Writing": "Research, Consulting & Leadership",
+};
+
 export type SkillSource = {
   type: "experience" | "module";
   label: string;
@@ -299,6 +380,7 @@ export type SkillSource = {
 
 export type SkillEntry = {
   name: string;
+  category: SkillCategory;
   sources: SkillSource[];
 };
 
@@ -332,8 +414,17 @@ export function getAggregatedSkills(): SkillEntry[] {
   }
 
   return Array.from(map.entries())
-    .map(([name, sources]) => ({ name, sources }))
-    .sort((a, b) => b.sources.length - a.sources.length || a.name.localeCompare(b.name));
+    .map(([name, sources]) => ({
+      name,
+      category: SKILL_CATEGORY_MAP[name] ?? "Research, Consulting & Leadership",
+      sources,
+    }))
+    .sort((a, b) => {
+      const aHasExp = a.sources.some((s) => s.type === "experience") ? 1 : 0;
+      const bHasExp = b.sources.some((s) => s.type === "experience") ? 1 : 0;
+      if (bHasExp !== aHasExp) return bHasExp - aHasExp;
+      return b.sources.length - a.sources.length || a.name.localeCompare(b.name);
+    });
 }
 
 export const allSkills = getAggregatedSkills();

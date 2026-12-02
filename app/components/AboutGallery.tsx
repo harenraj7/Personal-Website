@@ -21,7 +21,7 @@ const photos = [
   },
   {
     src: "/images/self-photo-6.jpg",
-    alt: "Hiking in the Tirolean Alps",
+    alt: "Hiking in the Alps",
     pos: "object-[center_35%]",
   },
 ];

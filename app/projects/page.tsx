@@ -11,13 +11,6 @@ const projects = [
     body: "An online prediction market built under LTA's supervision to study and improve Singaporean youths’ knowledge of climate change.",
     img: "/images/nusclimate_1_updated.jpg",
   },
-  {
-    href: "/projects/academic-planner",
-    title: "Sample Academic Planner",
-    tag: "Excel · Automation",
-    body: "Excel template to automatically and systematically track graduation requirements and calculate pre- and post- S/U CAPs.",
-    img: "/images/excel_logo.png",
-  },
 ];
 
 export default function ProjectsPage() {

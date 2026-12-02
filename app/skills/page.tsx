@@ -19,8 +19,9 @@ export default function SkillsPage() {
               Skills
             </h1>
             <div className="mt-2 h-[2px] w-10 bg-[#9c6b2f]" aria-hidden="true" />
-            <p className="mt-3 text-[#475569]">
-              Skills picked up across work experience and NUS modules.
+            <p className="mt-3 max-w-2xl text-[#475569]">
+              Technical, analytical, and professional capabilities backed by work experience and NUS
+              coursework. Select any role or module to inspect the context.
             </p>
           </div>
           <Suspense

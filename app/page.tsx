@@ -29,9 +29,9 @@ const sections = [
   {
     href: "/projects",
     title: "Projects",
-    meta: "2 projects",
+    meta: "1 project",
     description:
-      "Personal and group projects, including NUSClimate and my Academic Planner.",
+      "Personal and group projects, including NUSClimate.",
   },
 ];
 

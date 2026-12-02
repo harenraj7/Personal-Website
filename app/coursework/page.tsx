@@ -18,7 +18,7 @@ export default function CourseworkPage() {
               Modules
             </h1>
             <div className="mt-2 h-[2px] w-10 bg-[#9c6b2f]" aria-hidden="true" />
-            <p className="mt-3 text-[#475569]">Reviews and Grades</p>
+            <p className="mt-3 text-[#475569]">This page consists of summaries and reviews of modules I've taken in NUS. For anyone interested in my university education, it is a reflection of what I've learnt in my coursework and the skills I've picked up. For anyone reading this thinking of taking any of these modules, I hope this helps you make a more informed decision.</p>
           </div>
           <ModulesExplorer semesters={semesters} />
         </div>

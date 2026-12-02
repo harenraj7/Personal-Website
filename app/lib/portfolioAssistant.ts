@@ -272,7 +272,7 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
       bullets: [
         "Programming & Software: Python (CS1010A), Java — OOP, functional programming, and algorithms (CS2030, CS2040), and full-stack application systems (BT3103).",
         "Data & Analytics: SQL & Tableau for data management and visualisation (BT2102), Econometrics & Statistical Modelling (BT2101, ST2334), and GIS (GEOG2201).",
-        "Spreadsheet Automation: Advanced Excel & VBA macro automation (DAO1704X and his custom Academic Planner).",
+        "Spreadsheet Automation: Advanced Excel & VBA macro automation (DAO1704X).",
         "Research & Consulting: Open-source intelligence R&D (DIS) and analytics consulting (NUS BACT).",
       ],
       links: [
@@ -283,7 +283,7 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
     };
   }
 
-  // 5. Projects (NUSClimate / Academic Planner / general)
+  // 5. Projects (NUSClimate / general)
   if (
     hasAny(q, [
       "project",
@@ -294,11 +294,6 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
       "climate",
       "lta",
       "prediction market",
-      "planner",
-      "academic planner",
-      "cap",
-      "gpa",
-      "template",
     ])
   ) {
     if (hasAny(q, ["nusclimate", "climate", "lta", "prediction market"])) {
@@ -310,27 +305,12 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
       };
     }
 
-    if (hasAny(q, ["planner", "academic planner", "cap", "gpa", "template"])) {
-      return {
-        paragraphs: [
-          "Haren built a macro-enabled Excel Academic Planner (.xlsm) that tracks university graduation requirements by category and automatically calculates pre- and post-S/U CAPs. The template is available to download directly from the project page.",
-        ],
-        links: [
-          { label: "Academic Planner & download →", href: "/projects/academic-planner" },
-        ],
-      };
-    }
-
     return {
-      paragraphs: ["Haren highlights two featured projects on his site:"],
+      paragraphs: ["Haren highlights his featured project on his site:"],
       bullets: [
         "NUSClimate (LTA Project): An online prediction market built with the Land Transport Authority to study and improve youths' climate change knowledge.",
-        "Sample Academic Planner: A VBA macro-enabled Excel workbook to track graduation requirements and calculate pre- and post-S/U CAPs.",
       ],
-      links: [
-        { label: "NUSClimate →", href: "/projects/nusclimate" },
-        { label: "Academic Planner →", href: "/projects/academic-planner" },
-      ],
+      links: [{ label: "NUSClimate →", href: "/projects/nusclimate" }],
     };
   }
 
