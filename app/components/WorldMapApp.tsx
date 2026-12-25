@@ -17,6 +17,7 @@ import {
   Marker,
   NavigationControl,
   Popup,
+  setWorkerUrl,
   type MapMouseEvent,
   type StyleSpecification,
 } from "maplibre-gl";
@@ -682,6 +683,8 @@ export default function WorldMapApp() {
   useEffect(() => {
     if (!session || !mapContainerRef.current) return;
     if (mapRef.current) return;
+
+    setWorkerUrl("/maplibre-gl-worker.js");
 
     const map = new MapLibreMap({
       container: mapContainerRef.current,
