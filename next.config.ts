@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingIncludes: {
+    "/api/world-map/**/*": ["./data/world-map/**/*"],
+  },
 };
 
 export default nextConfig;

@@ -46,3 +46,36 @@ body {
   overflow: hidden;
   min-height: 0;
 }
+
+/* Earthy World Map Popup & Controls */
+.earthy-pin-popup .maplibregl-popup-content {
+  background: #faf6ee;
+  border: 1px solid #d5c7b2;
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 14px 36px rgba(42, 33, 23, 0.24);
+  overflow: hidden;
+}
+
+.earthy-pin-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.earthy-pin-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.earthy-pin-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: #faf6ee;
+  filter: drop-shadow(0 2px 1px rgba(42, 33, 23, 0.14));
+}
+
+.earthy-pin-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.earthy-pin-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.earthy-pin-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: #faf6ee;
+}
+
+.earthy-globe-wrap .maplibregl-ctrl-group {
+  background: #faf6ee;
+  border: 1px solid #d5c7b2;
+  box-shadow: 0 2px 8px rgba(42, 33, 23, 0.12);
+}
+
+.earthy-globe-wrap .maplibregl-ctrl-group button + button {
+  border-top: 1px solid #e5dac8;
+}

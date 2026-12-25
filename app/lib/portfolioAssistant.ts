@@ -283,7 +283,7 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
     };
   }
 
-  // 5. Projects (NUSClimate / general)
+  // 5. Projects (NUSClimate / Atlas of Experiences / general)
   if (
     hasAny(q, [
       "project",
@@ -294,6 +294,9 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
       "climate",
       "lta",
       "prediction market",
+      "globe",
+      "atlas",
+      "world map",
     ])
   ) {
     if (hasAny(q, ["nusclimate", "climate", "lta", "prediction market"])) {
@@ -305,12 +308,25 @@ export function answerPortfolioQuestion(rawQuestion: string): AssistantAnswer {
       };
     }
 
+    if (hasAny(q, ["globe", "atlas", "world map"])) {
+      return {
+        paragraphs: [
+          "Haren built a password-protected 3D World Map where he pins places he has lived, studied, and visited along with photos and notes.",
+        ],
+        links: [{ label: "World Map →", href: "/world-map" }],
+      };
+    }
+
     return {
-      paragraphs: ["Haren highlights his featured project on his site:"],
+      paragraphs: ["Haren highlights two featured projects on his site:"],
       bullets: [
         "NUSClimate (LTA Project): An online prediction market built with the Land Transport Authority to study and improve youths' climate change knowledge.",
+        "World Map: A password-protected 3D globe of places he has lived, studied, and visited, with pinned notes and photos.",
       ],
-      links: [{ label: "NUSClimate →", href: "/projects/nusclimate" }],
+      links: [
+        { label: "NUSClimate →", href: "/projects/nusclimate" },
+        { label: "World Map →", href: "/world-map" },
+      ],
     };
   }
 

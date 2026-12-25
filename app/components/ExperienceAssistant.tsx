@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   answerPortfolioQuestion,
   SUGGESTED_PROMPTS,
@@ -13,6 +14,7 @@ type Message =
   | { id: number; role: "assistant"; answer: AssistantAnswer };
 
 export default function ExperienceAssistant() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -56,6 +58,10 @@ export default function ExperienceAssistant() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     submitQuestion(input);
+  }
+
+  if (pathname?.startsWith("/world-map")) {
+    return null;
   }
 
   return (

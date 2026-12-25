@@ -11,6 +11,13 @@ const projects = [
     body: "An online prediction market built under LTA's supervision to study and improve Singaporean youths’ knowledge of climate change.",
     img: "/images/nusclimate_1_updated.jpg",
   },
+  {
+    href: "/world-map",
+    title: "World Map",
+    tag: "Personal Project",
+    body: "An interactive 3D globe of places I’ve lived, studied, and visited, with photos and notes pinned along the way.",
+    img: "/images/atlas-globe.svg",
+  },
 ];
 
 export default function ProjectsPage() {
