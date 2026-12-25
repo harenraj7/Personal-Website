@@ -142,6 +142,188 @@ function formatCoords(lat: number, lng: number): string {
   return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lng).toFixed(4)}° ${ew}`;
 }
 
+const MONTH_INDEX: Record<string, number> = {
+  jan: 0,
+  january: 0,
+  feb: 1,
+  february: 1,
+  mar: 2,
+  march: 2,
+  apr: 3,
+  april: 3,
+  may: 4,
+  jun: 5,
+  june: 5,
+  jul: 6,
+  july: 6,
+  aug: 7,
+  august: 7,
+  sep: 8,
+  sept: 8,
+  september: 8,
+  oct: 9,
+  october: 9,
+  nov: 10,
+  november: 10,
+  dec: 11,
+  december: 11,
+  spring: 3,
+  summer: 6,
+  autumn: 9,
+  fall: 9,
+  winter: 11,
+  early: 1,
+  mid: 5,
+  late: 10,
+};
+
+function parseSingleDatePart(
+  part: string,
+  fallbackYear?: number,
+  fallbackMonth?: number,
+): number | null {
+  const s = part.trim().toLowerCase();
+  if (!s) return null;
+
+  if (/\b(present|current|now|today|ongoing)\b/.test(s)) {
+    return Date.now();
+  }
+
+  // 1. ISO numeric: YYYY-MM-DD or YYYY/MM/DD or YYYY-MM
+  const isoMatch = s.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/);
+  if (isoMatch) {
+    const y = Number(isoMatch[1]);
+    const m = Number(isoMatch[2]);
+    const d = isoMatch[3] ? Number(isoMatch[3]) : 1;
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return Date.UTC(y, m - 1, d);
+    }
+  }
+
+  // 2. Day-first numeric (DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, or 2-digit year)
+  const dmyMatch = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+  if (dmyMatch) {
+    let d = Number(dmyMatch[1]);
+    let m = Number(dmyMatch[2]);
+    let y = Number(dmyMatch[3]);
+    if (y < 100) y += 2000;
+    // Swap if someone entered US MM/DD/YYYY where second number > 12
+    if (m > 12 && d <= 12) {
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return Date.UTC(y, m - 1, d);
+    }
+  }
+
+  // 3. Extract named month/season, 4-digit year, and day of month
+  const words = s.replace(/[,]/g, " ").split(/\s+/);
+  let month: number | undefined;
+  for (const w of words) {
+    if (w in MONTH_INDEX) {
+      month = MONTH_INDEX[w];
+      break;
+    }
+  }
+
+  const yearMatch = s.match(/\b(19\d{2}|20\d{2})\b/);
+  const year = yearMatch ? Number(yearMatch[1]) : fallbackYear;
+
+  const withoutYear = yearMatch ? s.replace(yearMatch[0], " ") : s;
+  const dayMatch = withoutYear.match(/\b([12]\d|3[01]|0?[1-9])(?:st|nd|rd|th)?\b/);
+  const day = dayMatch ? Number(dayMatch[1]) : 1;
+
+  const resolvedMonth = month ?? fallbackMonth;
+
+  if (year !== undefined) {
+    return Date.UTC(year, resolvedMonth ?? 0, resolvedMonth !== undefined ? day : 1);
+  }
+
+  const parsed = Date.parse(part);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function extractMonthAndYearHint(text: string): { year?: number; month?: number } {
+  const lower = text.toLowerCase();
+  const yearMatch = lower.match(/\b(19\d{2}|20\d{2})\b/);
+  let month: number | undefined;
+  for (const w of lower.replace(/[,]/g, " ").split(/\s+/)) {
+    if (w in MONTH_INDEX) {
+      month = MONTH_INDEX[w];
+      break;
+    }
+  }
+  return {
+    year: yearMatch ? Number(yearMatch[1]) : undefined,
+    month,
+  };
+}
+
+function parsePhotoDateTimestamp(dateLabel?: string): number {
+  if (!dateLabel || !dateLabel.trim()) return -Infinity;
+  const raw = dateLabel.trim();
+
+  // Check exact single numeric date first so hyphens in YYYY-MM-DD / DD-MM-YYYY aren't split as ranges
+  if (
+    /^\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?$/.test(raw) ||
+    /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(raw)
+  ) {
+    return parseSingleDatePart(raw) ?? -Infinity;
+  }
+
+  // Year range shorthand like "2025-26" or "2024–2026"
+  const yearRangeMatch = raw.match(/^\s*(19\d{2}|20\d{2})\s*(?:–|—|-|\bto\b)\s*(\d{2,4})\s*$/i);
+  if (yearRangeMatch) {
+    let endYear = Number(yearRangeMatch[2]);
+    if (endYear < 100) {
+      const century = Math.floor(Number(yearRangeMatch[1]) / 100) * 100;
+      endYear += century;
+    }
+    return Date.UTC(endYear, 11, 31);
+  }
+
+  // Split date ranges (e.g., "Aug – Dec 2026", "14 - 21 Jul 2025", "Jul 14 - 21, 2025", "May 2025 to Aug 2025")
+  const rangeParts = raw.split(/\s*(?:–|—|\bto\b)\s*|\s+-\s+|(?<=\d)-(?=\d|\s*[A-Za-z])|(?<=[A-Za-z])-(?=[A-Za-z])/i);
+  if (rangeParts.length >= 2) {
+    const startPart = rangeParts[0];
+    const endPart = rangeParts[rangeParts.length - 1];
+    const startHints = extractMonthAndYearHint(startPart);
+    const endHints = extractMonthAndYearHint(endPart);
+
+    const endTs = parseSingleDatePart(
+      endPart,
+      endHints.year ?? startHints.year,
+      endHints.month ?? startHints.month,
+    );
+    if (endTs !== null) return endTs;
+  }
+
+  return parseSingleDatePart(raw) ?? -Infinity;
+}
+
+function sortPhotosLatestFirst(photos: PinPhoto[]): PinPhoto[] {
+  return photos
+    .map((photo, index) => ({
+      photo,
+      index,
+      ts: parsePhotoDateTimestamp(photo.dateLabel),
+    }))
+    .sort((a, b) => {
+      if (b.ts !== a.ts) return b.ts - a.ts;
+      return a.index - b.index;
+    })
+    .map((item) => item.photo);
+}
+
+function normalizePinsLatestPhotosFirst(pinsList: ExperiencePin[]): ExperiencePin[] {
+  return pinsList.map((pin) => ({
+    ...pin,
+    photos: sortPhotosLatestFirst(pin.photos ?? []),
+  }));
+}
+
 function parseCoordPair(latRaw: string, lngRaw: string): { lat: number; lng: number } | null {
   const latTrimmed = latRaw.trim();
   const lngTrimmed = lngRaw.trim();
@@ -230,6 +412,17 @@ export default function WorldMapApp() {
     index: number;
     pinTitle: string;
   } | null>(null);
+
+  // Admin All-Entries Filter Page State
+  const [adminView, setAdminView] = useState<"globe" | "entries">("globe");
+  const [entrySearch, setEntrySearch] = useState("");
+  const [entryYearFilter, setEntryYearFilter] = useState<string>("ALL");
+  const [entryMediaFilter, setEntryMediaFilter] = useState<
+    "all" | "with-photos" | "text-only"
+  >("all");
+  const [entrySort, setEntrySort] = useState<
+    "newest" | "oldest" | "most-photos" | "north-south" | "west-east"
+  >("newest");
 
   // Admin Entry State: (1) Latitude & Longitude, (2) Entry (Text + Date-Tagged Photos)
   const [editorOpen, setEditorOpen] = useState(false);
@@ -442,7 +635,7 @@ export default function WorldMapApp() {
       );
 
       setPassword("");
-      setPins(decrypted.pins ?? []);
+      setPins(normalizePinsLatestPhotosFirst(decrypted.pins ?? []));
       setSession({
         role: unlocked.role,
         dek,
@@ -468,10 +661,12 @@ export default function WorldMapApp() {
     setSelectedPinId(null);
     setPopupContainerEl(null);
     setEditorOpen(false);
+    setAdminView("globe");
     setPassword("");
   }
 
   function openNewPinPanel() {
+    setAdminView("globe");
     setEditingPinId(null);
     setFormLatStr("");
     setFormLngStr("");
@@ -704,6 +899,7 @@ export default function WorldMapApp() {
   }
 
   function startEditPin(pin: ExperiencePin) {
+    setAdminView("globe");
     for (const ph of pin.photos) {
       void ensurePhotoDecrypted(ph.id, ph.mimeType);
     }
@@ -904,6 +1100,8 @@ export default function WorldMapApp() {
       const existing = pins.find((p) => p.id === editingPinId);
       const coordLabel = formatCoords(coords.lat, coords.lng);
 
+      const sortedPhotos = sortPhotosLatestFirst(finalPhotos);
+
       const savedPin: ExperiencePin = {
         id: pinId,
         title: coordLabel,
@@ -913,7 +1111,7 @@ export default function WorldMapApp() {
         category: existing?.category ?? "visited",
         dateLabel: undefined,
         description: entryText,
-        photos: finalPhotos,
+        photos: sortedPhotos,
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       };
@@ -967,6 +1165,88 @@ export default function WorldMapApp() {
       setSaving(false);
     }
   }
+
+  // Extract distinct 4-digit years from photo dates for Admin filtering
+  const availablePhotoYears = useMemo(() => {
+    const years = new Set<string>();
+    for (const pin of pins) {
+      for (const ph of pin.photos) {
+        if (!ph.dateLabel) continue;
+        const matches = ph.dateLabel.match(/\b(19|20)\d{2}\b/g);
+        if (matches) {
+          for (const yr of matches) years.add(yr);
+        }
+      }
+    }
+    return Array.from(years).sort((a, b) => b.localeCompare(a));
+  }, [pins]);
+
+  const filteredAdminEntries = useMemo(() => {
+    const q = entrySearch.trim().toLowerCase();
+    const list = pins.filter((pin) => {
+      if (entryMediaFilter === "with-photos" && pin.photos.length === 0) return false;
+      if (entryMediaFilter === "text-only" && pin.photos.length > 0) return false;
+      if (entryYearFilter !== "ALL") {
+        const hasYear = pin.photos.some(
+          (ph) => ph.dateLabel && ph.dateLabel.includes(entryYearFilter),
+        );
+        if (!hasYear) return false;
+      }
+      if (!q) return true;
+      const coordFormatted = formatCoords(pin.lat, pin.lng).toLowerCase();
+      const coordRaw = `${pin.lat}, ${pin.lng}`.toLowerCase();
+      return (
+        pin.description.toLowerCase().includes(q) ||
+        coordFormatted.includes(q) ||
+        coordRaw.includes(q) ||
+        pin.photos.some(
+          (ph) =>
+            (ph.dateLabel && ph.dateLabel.toLowerCase().includes(q)) ||
+            (ph.caption && ph.caption.toLowerCase().includes(q)),
+        )
+      );
+    });
+
+    return [...list].sort((a, b) => {
+      if (entrySort === "oldest") {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      if (entrySort === "most-photos") {
+        return b.photos.length - a.photos.length;
+      }
+      if (entrySort === "north-south") {
+        return b.lat - a.lat;
+      }
+      if (entrySort === "west-east") {
+        return a.lng - b.lng;
+      }
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+  }, [pins, entrySearch, entryMediaFilter, entryYearFilter, entrySort]);
+
+  const totalPhotosCount = useMemo(
+    () => pins.reduce((acc, p) => acc + p.photos.length, 0),
+    [pins],
+  );
+
+  // Decrypt photos for visible entries when Admin opens the All Entries filter page
+  useEffect(() => {
+    if (!session || session.role !== "admin" || adminView !== "entries") return;
+    for (const pin of filteredAdminEntries) {
+      for (const ph of pin.photos) {
+        void ensurePhotoDecrypted(ph.id, ph.mimeType);
+      }
+    }
+  }, [session, adminView, filteredAdminEntries, ensurePhotoDecrypted]);
+
+  // Ensure MapLibre canvas resizes cleanly when switching back from Entries view to Globe view
+  useEffect(() => {
+    if (adminView === "globe") {
+      requestAnimationFrame(() => {
+        mapRef.current?.resize();
+      });
+    }
+  }, [adminView]);
 
   // =========================================================================
   // 1. PASSWORD SCREEN — Warm, earthy field-journal aesthetic
@@ -1058,6 +1338,39 @@ export default function WorldMapApp() {
       ? selectedPin.photos[Math.min(popupPhotoIdx, selectedPin.photos.length - 1)]
       : null;
 
+  function viewEntryOnGlobe(pin: ExperiencePin) {
+    setEditorOpen(false);
+    setAdminView("globe");
+    setSelectedPinId(pin.id);
+    requestAnimationFrame(() => {
+      mapRef.current?.resize();
+      mapRef.current?.flyTo({
+        center: [pin.lng, pin.lat],
+        zoom: Math.max(mapRef.current.getZoom(), 4.8),
+        offset: [0, 125],
+        duration: 950,
+        essential: true,
+      });
+    });
+  }
+
+  function editEntryFromList(pin: ExperiencePin) {
+    startEditPin(pin);
+    requestAnimationFrame(() => {
+      mapRef.current?.resize();
+      mapRef.current?.flyTo({
+        center: [pin.lng, pin.lat],
+        zoom: Math.max(mapRef.current.getZoom(), 4.8),
+        duration: 850,
+      });
+    });
+  }
+
+  const hasEntryFilters =
+    Boolean(entrySearch.trim()) ||
+    entryYearFilter !== "ALL" ||
+    entryMediaFilter !== "all";
+
   // =========================================================================
   // 2. UNLOCKED 3D GLOBE — Warm earthy parchment & forest green natural theme
   // =========================================================================
@@ -1066,7 +1379,7 @@ export default function WorldMapApp() {
       {/* Earthy Top Bar */}
       <header className="z-20 border-t-[3px] border-t-[#2f4b38] border-b border-b-[#d5c7b2] bg-[#efe8db] px-5 py-3">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/projects"
               className="text-sm text-[#6b5f50] transition-colors hover:text-[#26211b]"
@@ -1079,39 +1392,78 @@ export default function WorldMapApp() {
             <h1 className="font-serif text-lg font-semibold tracking-tight text-[#26211b]">
               World Map
             </h1>
+
+            {session.role === "admin" && (
+              <div
+                role="tablist"
+                aria-label="Admin view switcher"
+                className="inline-flex rounded-lg border border-[#cbbba3] bg-[#faf6ee] p-0.5 text-xs font-medium"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={adminView === "globe"}
+                  onClick={() => setAdminView("globe")}
+                  className={`rounded-md px-3 py-1 transition-colors ${
+                    adminView === "globe"
+                      ? "bg-[#2f4b38] text-[#faf6ee]"
+                      : "text-[#5c5144] hover:text-[#26211b]"
+                  }`}
+                >
+                  Globe
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={adminView === "entries"}
+                  onClick={() => setAdminView("entries")}
+                  className={`rounded-md px-3 py-1 transition-colors ${
+                    adminView === "entries"
+                      ? "bg-[#2f4b38] text-[#faf6ee]"
+                      : "text-[#5c5144] hover:text-[#26211b]"
+                  }`}
+                >
+                  All entries ({pins.length})
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={alignGlobeVertically}
-              title="Align globe North-up vertically"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#cbbba3] bg-[#faf6ee] px-3 py-1.5 text-xs font-medium text-[#26211b] transition-colors hover:border-[#2f4b38] hover:text-[#2f4b38]"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                className="h-3.5 w-3.5 text-[#a85d38]"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M8 13.5V2.5M8 2.5L4.75 5.75M8 2.5L11.25 5.75"
-                />
-              </svg>
-              <span>Align vertically</span>
-            </button>
+            {adminView === "globe" && (
+              <>
+                <button
+                  type="button"
+                  onClick={alignGlobeVertically}
+                  title="Align globe North-up vertically"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#cbbba3] bg-[#faf6ee] px-3 py-1.5 text-xs font-medium text-[#26211b] transition-colors hover:border-[#2f4b38] hover:text-[#2f4b38]"
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="h-3.5 w-3.5 text-[#a85d38]"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M8 13.5V2.5M8 2.5L4.75 5.75M8 2.5L11.25 5.75"
+                    />
+                  </svg>
+                  <span>Align vertically</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={resetGlobeOverview}
-              className="rounded-lg border border-[#cbbba3] bg-[#faf6ee] px-3 py-1.5 text-xs font-medium text-[#26211b] transition-colors hover:border-[#2f4b38] hover:text-[#2f4b38]"
-            >
-              Reset globe
-            </button>
+                <button
+                  type="button"
+                  onClick={resetGlobeOverview}
+                  className="rounded-lg border border-[#cbbba3] bg-[#faf6ee] px-3 py-1.5 text-xs font-medium text-[#26211b] transition-colors hover:border-[#2f4b38] hover:text-[#2f4b38]"
+                >
+                  Reset globe
+                </button>
+              </>
+            )}
 
             {session.role === "admin" && (
               <button
@@ -1134,9 +1486,284 @@ export default function WorldMapApp() {
         </div>
       </header>
 
+      {/* Admin-Only All Entries Filter Page */}
+      {session.role === "admin" && adminView === "entries" && (
+        <main className="flex-1 overflow-y-auto bg-[#efe8db] px-5 py-8 select-text">
+          <div className="mx-auto max-w-5xl">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#26211b]">
+                  All Entries
+                </h2>
+                <div className="mt-2 h-[2px] w-10 bg-[#a85d38]" aria-hidden="true" />
+                <p className="mt-3 text-sm text-[#544a3e]">
+                  {pins.length} {pins.length === 1 ? "pin" : "pins"} &middot;{" "}
+                  {totalPhotosCount} {totalPhotosCount === 1 ? "photo" : "photos"} across
+                  your map.
+                </p>
+              </div>
+
+              {statusNotice && (
+                <div className="rounded-lg border border-[#d5c7b2] bg-[#faf6ee] px-3.5 py-2 text-xs font-medium text-[#2f4b38]">
+                  {statusNotice}
+                </div>
+              )}
+            </div>
+
+            {/* Filter & Sort Controls */}
+            <div className="mt-6 rounded-xl border border-[#d5c7b2] bg-[#faf6ee] p-4 shadow-[0_2px_10px_rgba(42,33,23,0.04)]">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="sm:col-span-2 lg:col-span-1">
+                  <label
+                    htmlFor="admin-entry-search"
+                    className="mb-1 block text-[11px] font-medium text-[#5c5144]"
+                  >
+                    Search
+                  </label>
+                  <input
+                    id="admin-entry-search"
+                    type="search"
+                    value={entrySearch}
+                    onChange={(e) => setEntrySearch(e.target.value)}
+                    placeholder="Text, photo dates, coordinates..."
+                    className="w-full rounded-lg border border-[#cbbba3] bg-[#fdfbf6] px-3 py-2 text-xs text-[#26211b] placeholder:text-[#9c8f7e] focus:border-[#2f4b38] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="admin-entry-year"
+                    className="mb-1 block text-[11px] font-medium text-[#5c5144]"
+                  >
+                    Photo Year
+                  </label>
+                  <select
+                    id="admin-entry-year"
+                    value={entryYearFilter}
+                    onChange={(e) => setEntryYearFilter(e.target.value)}
+                    className="w-full rounded-lg border border-[#cbbba3] bg-[#fdfbf6] px-2.5 py-2 text-xs text-[#26211b] focus:border-[#2f4b38] focus:outline-none"
+                  >
+                    <option value="ALL">All years</option>
+                    {availablePhotoYears.map((yr) => (
+                      <option key={yr} value={yr}>
+                        {yr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="admin-entry-media"
+                    className="mb-1 block text-[11px] font-medium text-[#5c5144]"
+                  >
+                    Photos
+                  </label>
+                  <select
+                    id="admin-entry-media"
+                    value={entryMediaFilter}
+                    onChange={(e) =>
+                      setEntryMediaFilter(
+                        e.target.value as "all" | "with-photos" | "text-only",
+                      )
+                    }
+                    className="w-full rounded-lg border border-[#cbbba3] bg-[#fdfbf6] px-2.5 py-2 text-xs text-[#26211b] focus:border-[#2f4b38] focus:outline-none"
+                  >
+                    <option value="all">All entries</option>
+                    <option value="with-photos">With photos</option>
+                    <option value="text-only">Text only</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="admin-entry-sort"
+                    className="mb-1 block text-[11px] font-medium text-[#5c5144]"
+                  >
+                    Sort By
+                  </label>
+                  <select
+                    id="admin-entry-sort"
+                    value={entrySort}
+                    onChange={(e) =>
+                      setEntrySort(
+                        e.target.value as
+                          | "newest"
+                          | "oldest"
+                          | "most-photos"
+                          | "north-south"
+                          | "west-east",
+                      )
+                    }
+                    className="w-full rounded-lg border border-[#cbbba3] bg-[#fdfbf6] px-2.5 py-2 text-xs text-[#26211b] focus:border-[#2f4b38] focus:outline-none"
+                  >
+                    <option value="newest">Recently updated</option>
+                    <option value="oldest">Oldest added</option>
+                    <option value="most-photos">Most photos</option>
+                    <option value="north-south">North → South (Latitude)</option>
+                    <option value="west-east">West → East (Longitude)</option>
+                  </select>
+                </div>
+              </div>
+
+              {(hasEntryFilters || filteredAdminEntries.length !== pins.length) && (
+                <div className="mt-3 flex items-center justify-between border-t border-[#e5dac8] pt-2.5 text-xs text-[#6e6253]">
+                  <span>
+                    Showing {filteredAdminEntries.length} of {pins.length}{" "}
+                    {pins.length === 1 ? "entry" : "entries"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEntrySearch("");
+                      setEntryYearFilter("ALL");
+                      setEntryMediaFilter("all");
+                    }}
+                    className="font-medium text-[#2f4b38] underline underline-offset-4 hover:text-[#243b2b]"
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Filtered Entries List */}
+            {filteredAdminEntries.length === 0 ? (
+              <div className="mt-6 rounded-xl border border-[#d5c7b2] bg-[#faf6ee] px-6 py-12 text-center text-sm text-[#5c5144]">
+                {pins.length === 0
+                  ? "No pin entries added yet. Click \"+ Add pin\" to create your first entry."
+                  : "No entries match your current filters."}
+              </div>
+            ) : (
+              <div className="mt-6 space-y-4">
+                {filteredAdminEntries.map((pin) => (
+                  <article
+                    key={pin.id}
+                    className="rounded-xl border border-[#d5c7b2] bg-[#faf6ee] p-5 shadow-[0_2px_10px_rgba(42,33,23,0.05)]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8decb] pb-3.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="rounded-md border border-[#d5c7b2] bg-[#efe8db] px-2.5 py-1 font-mono text-xs font-medium text-[#2f4b38]">
+                          {formatCoords(pin.lat, pin.lng)}
+                        </span>
+                        <span className="text-xs text-[#786c5d]">
+                          {pin.photos.length}{" "}
+                          {pin.photos.length === 1 ? "photo" : "photos"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => viewEntryOnGlobe(pin)}
+                          className="rounded-md border border-[#cbbba3] bg-[#fdfbf6] px-3 py-1.5 text-xs font-medium text-[#26211b] transition-colors hover:border-[#2f4b38] hover:text-[#2f4b38]"
+                        >
+                          View on globe →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => editEntryFromList(pin)}
+                          className="rounded-md bg-[#2f4b38] px-3 py-1.5 text-xs font-medium text-[#faf6ee] transition-colors hover:bg-[#243b2b]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePin(pin)}
+                          disabled={saving}
+                          className="rounded-md border border-[#d5c7b2] bg-[#fdfbf6] px-2.5 py-1.5 text-xs font-medium text-[#a32a1f] transition-colors hover:border-[#a32a1f] disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+
+                    {pin.description ? (
+                      <div className="mt-3.5 space-y-2.5">
+                        {pin.description.split(/\n\n+/).map((para, idx) => (
+                          <p
+                            key={idx}
+                            className="text-sm leading-relaxed text-[#3d352c]"
+                          >
+                            {para}
+                          </p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs italic text-[#786c5d]">
+                        No written text on this entry.
+                      </p>
+                    )}
+
+                    {pin.photos.length > 0 && (
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                        {pin.photos.map((photo, idx) => {
+                          const src = photoUrls[photo.id];
+                          return (
+                            <figure
+                              key={photo.id}
+                              className="overflow-hidden rounded-lg border border-[#dfd3bf] bg-[#f3ede1]"
+                            >
+                              {src ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setLightbox({
+                                      photos: pin.photos,
+                                      index: idx,
+                                      pinTitle: formatCoords(pin.lat, pin.lng),
+                                    })
+                                  }
+                                  className="group block w-full overflow-hidden bg-[#e5dac8] text-left"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={src}
+                                    alt={
+                                      photo.caption ||
+                                      photo.dateLabel ||
+                                      formatCoords(pin.lat, pin.lng)
+                                    }
+                                    className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                                  />
+                                </button>
+                              ) : (
+                                <div className="flex h-40 items-center justify-center text-xs text-[#786c5d]">
+                                  Loading photo...
+                                </div>
+                              )}
+                              {(photo.dateLabel || photo.caption) && (
+                                <figcaption className="px-3 py-2">
+                                  {photo.dateLabel && (
+                                    <p className="font-mono text-[11px] font-medium text-[#8a5232]">
+                                      {photo.dateLabel}
+                                    </p>
+                                  )}
+                                  {photo.caption && (
+                                    <p className="mt-0.5 text-xs text-[#544a3e]">
+                                      {photo.caption}
+                                    </p>
+                                  )}
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </main>
+      )}
+
       {/* Main Globe Viewport */}
       <div
-        className="relative flex-1 overflow-hidden"
+        className={`relative flex-1 overflow-hidden ${
+          session.role === "admin" && adminView === "entries" ? "hidden" : ""
+        }`}
         style={{
           background:
             "radial-gradient(circle at 50% 50%, #e7decb 0%, #d8ccb6 68%, #cabca3 100%)",
